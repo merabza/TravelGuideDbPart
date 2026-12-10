@@ -8,7 +8,7 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="SystemTools.DatabaseToolsShared" Version="1.0.9839.31113" />
-    <PackageVersion Include="TravelGuideCore.Application.Abstractions" Version="0.0.9839.33961" />
-    <PackageVersion Include="TravelGuideCore.Domain" Version="0.0.9839.33961" />
+    <PackageVersion Include="TravelGuideCore.Application.Abstractions" Version="0.0.9840.38749" />
+    <PackageVersion Include="TravelGuideCore.Domain" Version="0.0.9840.38749" />
   </ItemGroup>
 </Project>
