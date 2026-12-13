@@ -4,7 +4,8 @@ EF Core persistence of [TravelGuide](https://github.com/merabza/TravelGuide): `T
 
 | Project | Purpose |
 |---|---|
-| `TravelGuideDbPart.Db` | `TravelGuideDbContext` and `IEntityTypeConfiguration<T>` classes (`Configurations` folder) |
+| `TravelGuideDbPart.Db` | `TravelGuideDbContext` and `IEntityTypeConfiguration<T>` classes (`Configurations` folder); `AddTravelGuideDatabase` (`DependencyInjection` folder) registers the context and BackendCarcass' database services for the web app (AppTravelGuide) |
+| `TravelGuideDbPart.Tests` | xUnit tests |
 
 EF Core migrations live in the [TravelGuideDbTools](https://github.com/merabza/TravelGuideDbTools) repository (`TravelGuideDbTools.DbMigration` project).
 
