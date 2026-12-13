@@ -1,11 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="BackendCarcass.Database" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="SystemTools.DatabaseToolsShared" />
-    <PackageReference Include="TravelGuideCore.Application.Abstractions" />
-    <PackageReference Include="TravelGuideCore.Domain" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\TravelGuideCore\TravelGuideCore.Application.Abstractions\TravelGuideCore.Application.Abstractions.csproj" />
+    <ProjectReference Include="..\..\TravelGuideCore\TravelGuideCore.Domain\TravelGuideCore.Domain.csproj" />
   </ItemGroup>
 
 </Project>

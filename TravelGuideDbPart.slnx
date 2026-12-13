@@ -10,8 +10,10 @@
         <Project Path="../SystemTools/SystemTools.SystemToolsShared/SystemTools.SystemToolsShared.csproj" />
     </Folder>
     <Folder Name="/TravelGuideCore/">
+        <Project Path="../TravelGuideCore/TravelGuideCore.Application/TravelGuideCore.Application.csproj" />
         <Project Path="../TravelGuideCore/TravelGuideCore.Application.Abstractions/TravelGuideCore.Application.Abstractions.csproj" />
         <Project Path="../TravelGuideCore/TravelGuideCore.Domain/TravelGuideCore.Domain.csproj" />
     </Folder>
     <Project Path="TravelGuideDbPart.Db/TravelGuideDbPart.Db.csproj" />
+    <Project Path="TravelGuideDbPart.Tests/TravelGuideDbPart.Tests.csproj" />
 </Solution>

@@ -1,13 +1,17 @@
 //Created by DbContextClassCreator at 7/24/2025 11:44:10 PM
 
+using System.Linq;
+using BackendCarcass.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using SystemTools.DatabaseToolsShared;
+using SystemTools.SharedKernel;
 using TravelGuideCore.Application.Abstractions;
 using TravelGuideCore.Domain.CategoryModels;
 using TravelGuideCore.Domain.DistancesByPlaces;
 using TravelGuideCore.Domain.FromPointModels;
 using TravelGuideCore.Domain.LocationModels;
+using TravelGuideCore.Domain.MinDistanceTimeModels;
 using TravelGuideCore.Domain.MonthModels;
 using TravelGuideCore.Domain.MotorcycleModels;
 using TravelGuideCore.Domain.MunicipalityModels;
@@ -28,9 +32,20 @@ using TravelGuideCore.Domain.VisitModels;
 
 namespace TravelGuideDbPart.Db;
 
-public sealed class TravelGuideDbContext : DbContext, ITravelGuideApplicationDbContext
+//კარკასის (BackendCarcass) კონტექსტიდან არის მიღებული — ვებ-აპის მომხმარებლების, როლებისა და მენიუს
+//ცხრილები TravelGuide-ის ცხრილებთან ერთად ერთ ბაზაში და მიგრაციების ერთ ხაზშია
+public sealed class TravelGuideDbContext : CarcassDbContext, ITravelGuideApplicationDbContext
 {
-    public TravelGuideDbContext(DbContextOptions<TravelGuideDbContext> options) : base(options)
+    //design-time კონსტრუქტორი (TravelGuideDbTools.FakeHost)
+    public TravelGuideDbContext(DbContextOptions<TravelGuideDbContext> options, bool isDesignTime) : base(options,
+        isDesignTime)
+    {
+    }
+
+    //DI-ის კონსტრუქტორი
+    public TravelGuideDbContext(DbContextOptions<TravelGuideDbContext> options,
+        IDomainEventsDispatcher domainEventsDispatcher) : base(ChangeOptionsType<CarcassDbContext>(options),
+        domainEventsDispatcher)
     {
     }
 
@@ -55,14 +70,25 @@ public sealed class TravelGuideDbContext : DbContext, ITravelGuideApplicationDbC
     public DbSet<VisitModel> Visits => Set<VisitModel>();
     public DbSet<VisitImage> VisitImages => Set<VisitImage>();
     public DbSet<RouteDistanceModel> RouteDistances => Set<RouteDistanceModel>();
+    public DbSet<MinDistanceTimeModel> MinDistanceTimes => Set<MinDistanceTimeModel>();
 
     public IDbContextTransaction BeginTransaction()
     {
         return Database.BeginTransaction();
     }
 
+    //საბაზო კლასის კონსტრუქტორი კარკასის კონტექსტის ტიპის პარამეტრებს ითხოვს. ყველა გაფართოება (პროვაიდერი,
+    //კავშირის სტრიქონი, ბრძანების ტაიმაუტი) უცვლელად გადაიტანება — იცვლება მხოლოდ პარამეტრების ტიპი
+    private static DbContextOptions<T> ChangeOptionsType<T>(DbContextOptions options) where T : DbContext
+    {
+        return new DbContextOptions<T>(options.Extensions.ToDictionary(e => e.GetType(), e => e));
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
+        //კარკასის შემდეგ ემატება TravelGuide-ის ცხრილების კონფიგურაციები
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TravelGuideDbContext).Assembly);
     }
 
