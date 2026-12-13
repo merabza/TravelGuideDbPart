@@ -12,9 +12,9 @@
     <PackageVersion Include="Moq" Version="4.21.0" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="SystemTools.DatabaseToolsShared" Version="1.0.9839.31113" />
-    <PackageVersion Include="TravelGuideCore.Application" Version="0.0.9843.21327" />
-    <PackageVersion Include="TravelGuideCore.Application.Abstractions" Version="0.0.9843.21327" />
-    <PackageVersion Include="TravelGuideCore.Domain" Version="0.0.9843.21327" />
+    <PackageVersion Include="TravelGuideCore.Application" Version="0.0.9843.37000" />
+    <PackageVersion Include="TravelGuideCore.Application.Abstractions" Version="0.0.9843.37000" />
+    <PackageVersion Include="TravelGuideCore.Domain" Version="0.0.9843.37000" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
