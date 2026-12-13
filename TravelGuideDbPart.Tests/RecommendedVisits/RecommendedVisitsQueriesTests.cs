@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore.Storage;
 using TravelGuideCore.Application.RecommendedVisits;
 using TravelGuideCore.Domain;
+using TravelGuideCore.Domain.FromPointModels;
 using TravelGuideCore.Domain.LocationModels;
 using TravelGuideCore.Domain.MinDistanceTimeModels;
 using TravelGuideCore.Domain.MotorcycleModels;
@@ -549,5 +550,122 @@ public sealed class RecommendedVisitsQueriesTests : IClassFixture<SqlServerDatab
 
         // Assert
         Assert.Equal(Ids(routedFromStart, routedFromOtherStart), result);
+    }
+
+    [Fact]
+    public void GetFromPointsWithLocation_ReturnsOnlyFromPointsWithALocationOrderedByName()
+    {
+        // Arrange
+        AddFromPoint("Tbilisi", AddLocation(41.7, 44.8));
+        AddFromPoint("Batumi", AddLocation(41.6, 41.6));
+        AddFromPoint("Kutaisi", null);
+        string[] expected = ["Batumi", "Tbilisi"];
+
+        // Act
+        List<FromPointModel> result = _sut.GetFromPointsWithLocation();
+
+        // Assert
+        Assert.Equal(expected, result.Select(s => s.Name));
+    }
+
+    [Fact]
+    public void GetFromPointsWithLocation_LoadsTheLocations()
+    {
+        // Arrange
+        AddFromPoint("Tbilisi", AddLocation(41.7, 44.8));
+
+        // Act
+        FromPointModel result = Assert.Single(_sut.GetFromPointsWithLocation());
+
+        // Assert
+        Assert.NotNull(result.LocationNavigation);
+        Assert.Equal(41.7, result.LocationNavigation.Latitude);
+        Assert.Equal(44.8, result.LocationNavigation.Longitude);
+    }
+
+    [Fact]
+    public void GetFromPointLocation_ReturnsTheLocationOfTheFromPoint()
+    {
+        // Arrange
+        LocationModel location = AddLocation(41.7, 44.8);
+        FromPointModel fromPoint = AddFromPoint("Tbilisi", location);
+
+        // Act
+        LocationModel? result = _sut.GetFromPointLocation(fromPoint.FromPointId);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(location.LocationId, result.LocationId);
+        Assert.Equal(41.7, result.Latitude);
+    }
+
+    [Fact]
+    public void GetFromPointLocation_WhenTheFromPointHasNoLocation_ReturnsNull()
+    {
+        // Arrange
+        FromPointModel fromPoint = AddFromPoint("Kutaisi", null);
+
+        // Act
+        LocationModel? result = _sut.GetFromPointLocation(fromPoint.FromPointId);
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void GetFromPointLocation_WhenTheFromPointDoesNotExist_ReturnsNull()
+    {
+        // Act
+        LocationModel? result = _sut.GetFromPointLocation(-1);
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void GetRouteDistances_ReturnsOnlyTheRoutesFromTheStartToTheRequestedLocations()
+    {
+        // Arrange
+        LocationModel start = AddStart();
+        LocationModel otherStart = AddLocation(40.0, 40.0);
+        LocationModel routed = AddLocation(41.6, 44.6);
+        LocationModel notRequested = AddLocation(41.7, 44.7);
+        LocationModel onlyFromOtherStart = AddLocation(41.8, 44.8);
+        LocationModel withoutRoute = AddLocation(41.9, 44.9);
+        AddRoute(start, routed, TwoHours, 120);
+        AddRoute(start, notRequested, OneHour);
+        AddRoute(otherStart, onlyFromOtherStart, OneHour);
+
+        // Act
+        Dictionary<int, RouteDistanceModel> result = _sut.GetRouteDistances(start.LocationId,
+            [routed.LocationId, onlyFromOtherStart.LocationId, withoutRoute.LocationId]);
+
+        // Assert
+        KeyValuePair<int, RouteDistanceModel> route = Assert.Single(result);
+        Assert.Equal(routed.LocationId, route.Key);
+        Assert.Equal(TwoHours, route.Value.RoadTime);
+        Assert.Equal(120, route.Value.RoadDistance);
+    }
+
+    [Fact]
+    public void GetRouteDistances_WhenNoLocationIsRequested_ReturnsEmptyDictionary()
+    {
+        // Arrange
+        LocationModel start = AddStart();
+        AddRoute(start, AddLocation(41.6, 44.6), OneHour);
+
+        // Act
+        Dictionary<int, RouteDistanceModel> result = _sut.GetRouteDistances(start.LocationId, []);
+
+        // Assert
+        Assert.Empty(result);
+    }
+
+    private FromPointModel AddFromPoint(string name, LocationModel? location)
+    {
+        var fromPoint = new FromPointModel { Name = name, LocationId = location?.LocationId };
+        _context.FromPoints.Add(fromPoint);
+        _context.SaveChanges();
+        return fromPoint;
     }
 }

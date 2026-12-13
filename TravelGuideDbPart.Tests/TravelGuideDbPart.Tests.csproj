@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\TravelGuideCore\TravelGuideCore.Application\TravelGuideCore.Application.csproj" />
     <ProjectReference Include="..\TravelGuideDbPart.Db\TravelGuideDbPart.Db.csproj" />
   </ItemGroup>
 
@@ -13,7 +14,6 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Moq" />
-    <PackageReference Include="TravelGuideCore.Application" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
